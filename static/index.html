@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Token Guard - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #6366f1;
+                --primary-dark: #4f46e5;
+                --success: #10b981;
+                --warning: #f59e0b;
+                --danger: #ef4444;
+                --bg: #0f172a;
+                --bg-card: rgba(255, 255, 255, 0.05);
+                --text: #e2e8f0;
+                --text-muted: #94a3b8;
+                --border: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .lang-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--success);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .stat-value.good {
+            color: var(--success);
+        }
+
+        .stat-value.warning {
+            color: var(--warning);
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .models-section {
+            margin-bottom: 24px;
+        }
+
+        .models-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .export-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-self: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            th, td {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title" id="pageTitle">AI Token Guard</h1>
+        <div class="header-controls">
+            <button id="refreshBtn" class="btn">🔄 <span id="refreshLabel">Yenile</span></button>
+            <button id="langToggle" class="lang-btn">EN</button>
+            <span id="liveIndicator" class="live-indicator" style="display: none;">
+                <span class="live-dot"></span>
+                <span id="liveLabel">Canlı</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label" id="lblTotalRequests">Toplam İstek</div>
+            <div id="totalRequests" class="stat-value">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label" id="lblAvgLatency">Ortalama Gecikme (ms)</div>
+            <div id="avgLatency" class="stat-value">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label" id="lblSuccessRate">Başarı Oranı (%)</div>
+            <div id="successRate" class="stat-value">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label" id="lblErrorCount">Hata Sayısı</div>
+            <div id="errorCount" class="stat-value">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label" id="lblTotalTokens">Toplam Token</div>
+            <div id="totalTokens" class="stat-value">-</div>
+            <div id="tokenBreakdown" class="stat-sub">Giriş: - / Çıkış: -</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label" id="lblTotalCost">Tahmini Maliyet ($)</div>
+            <div id="totalCost" class="stat-value">-</div>
+        </div>
+    </div>
+
+    <div class="models-section">
+        <div class="section-title" id="lblModels">Kullanılan Modeller</div>
+        <div id="modelsList" class="models-grid">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <div id="emptyModelMsg">Henüz istek kaydedilmedi. Proxy üzerinden ilk isteğinizi gönderin.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="section-title" id="lblLatencyChart">Gecikme Süresi (Son 20 İstek)</div>
+            <div class="chart-wrapper">
+                <canvas id="latencyChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <div class="section-title" id="lblStatusChart">Durum Kodu Dağılımı</div>
+            <div class="chart-wrapper">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title" id="lblRecentRequests">Son 50 İstek</div>
+        <div id="exportBtns" class="export-btns">
+            <button class="btn" onclick="exportData('json')"><span id="lblExportJson">📥 JSON İndir</span></button>
+            <button class="btn" onclick="exportData('csv')"><span id="lblExportCsv">📥 CSV İndir</span></button>
+        </div>
+        <div id="requestsContainer" class="table-container">
+            <div class="loading"><span id="lblLoading">Yükleniyor...</span></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title" id="lblModelTokens">Model Bazlı Token Dağılımı</div>
+        <div id="modelTokenTable" class="table-container">
+            <div class="loading"><span id="lblLoading">Yükleniyor...</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Translations dictionary
+        const translations = {
+            tr: {
+                title: "AI Token Guard",
+                refresh: "Yenile",
+                model: "Model",
+                time: "Zaman",
+                endpoint: "Endpoint",
+                status: "Durum",
+                latency: "Gecikme (ms)",
+                error: "Hata",
+                last20: "Gecikme Süresi (Son 20 İstek)",
+                statusDistribution: "Durum Kodu Dağılımı",
+                recent: "Son 50 İstek",
+                exportJson: "📥 JSON İndir",
+                exportCsv: "📥 CSV İndir",
+                loading: "Yükleniyor...",
+                emptyModel: "Henüz istek kaydedilmedi. Proxy üzerinden ilk isteğinizi gönderin.",
+                noRequests: "Henüz istek kaydedilmedi. Proxy üzerinden ilk isteğinizi gönderin.",
+                successRate: "Başarı Oranı (%)",
+                totalRequests: "Toplam İstek",
+                avgLatency: "Ortalama Gecikme (ms)",
+                errorCount: "Hata Sayısı",
+                totalTokens: "Toplam Token",
+                inputTokens: "Giriş",
+                outputTokens: "Çıkış",
+                totalCost: "Tahmini Maliyet ($)",
+                live: "Canlı",
+                latencyLabel: "Gecikme (ms)",
+                success: "200",
+                rateLimit: "429",
+                clientError: "4xx",
+                serverError: "5xx",
+                other: "Diğer",
+                columnTokens: "Token",
+                columnCost: "Maliyet ($)",
+                columnPreview: "Ne İçin?",
+                columnType: "Tür",
+                toolCall: "Tool Call",
+                systemChat: "System+Chat",
+                chat: "Chat",
+                usageAnalysis: "Model Bazlı Token Dağılımı",
+                noData: "Veri yok",
+                inputTokens: "Giriş Token",
+                outputTokens: "Çıkış Token",
+                totalTokens: "Toplam Token"
+            },
+            en: {
+                title: "AI Token Guard",
+                refresh: "Refresh",
+                model: "Model",
+                time: "Time",
+                endpoint: "Endpoint",
+                status: "Status",
+                latency: "Latency (ms)",
+                error: "Error",
+                last20: "Latency (Last 20 Requests)",
+                statusDistribution: "Status Code Distribution",
+                recent: "Last 50 Requests",
+                modelsUsed: "Models Used",
+                exportJson: "📥 Download JSON",
+                exportCsv: "📥 Download CSV",
+                loading: "Loading...",
+                emptyModel: "No requests recorded yet. Send your first request through the proxy.",
+                noRequests: "No requests recorded yet. Send your first request through the proxy.",
+                successRate: "Success Rate (%)",
+                totalRequests: "Total Requests",
+                avgLatency: "Avg Latency (ms)",
+                errorCount: "Error Count",
+                totalTokens: "Total Tokens",
+                inputTokens: "In",
+                outputTokens: "Out",
+                totalCost: "Estimated Cost ($)",
+                live: "Live",
+                latencyLabel: "Latency (ms)",
+                success: "200",
+                rateLimit: "429",
+                clientError: "4xx",
+                serverError: "5xx",
+                other: "Other",
+                columnTokens: "Tokens",
+                columnCost: "Cost ($)",
+                columnPreview: "Purpose",
+                columnType: "Type",
+                toolCall: "Tool Call",
+                systemChat: "System+Chat",
+                chat: "Chat",
+                usageAnalysis: "Model Token Distribution",
+                noData: "No data",
+                inputTokens: "Input Tokens",
+                outputTokens: "Output Tokens",
+                totalTokens: "Total Tokens"
+            }
+        };
+
+        let currentLang = localStorage.getItem('lang') || 'tr';
+        let isLiveMode = false;
+        let refreshInterval = null;
+        let latencyChart = null;
+        let statusChart = null;
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            document.documentElement.lang = lang;
+            document.getElementById('pageTitle').textContent = translations[lang].title;
+            document.getElementById('refreshLabel').textContent = translations[lang].refresh;
+            document.getElementById('liveLabel').textContent = translations[lang].live;
+            document.getElementById('lblTotalRequests').textContent = translations[lang].totalRequests;
+            document.getElementById('lblAvgLatency').textContent = translations[lang].avgLatency;
+            document.getElementById('lblSuccessRate').textContent = translations[lang].successRate;
+            document.getElementById('lblErrorCount').textContent = translations[lang].errorCount;
+            document.getElementById('lblTotalTokens').textContent = translations[lang].totalTokens;
+            document.getElementById('lblTotalCost').textContent = translations[lang].totalCost;
+            document.getElementById('lblModels').textContent = translations[lang].modelsUsed;
+            document.getElementById('lblLatencyChart').textContent = translations[lang].last20;
+            document.getElementById('lblStatusChart').textContent = translations[lang].statusDistribution;
+            document.getElementById('lblRecentRequests').textContent = translations[lang].recent;
+            document.getElementById('lblExportJson').textContent = translations[lang].exportJson;
+            document.getElementById('lblExportCsv').textContent = translations[lang].exportCsv;
+            document.getElementById('lblLoading').textContent = translations[lang].loading;
+            document.getElementById('emptyModelMsg').textContent = translations[lang].noRequests;
+            document.getElementById('lblModelTokens').textContent = translations[lang].usageAnalysis;
+
+            // Update language toggle button
+            document.getElementById('langToggle').textContent = currentLang === 'tr' ? 'EN' : 'TR';
+        }
+
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        function updateDashboard(data) {
+            const t = translations[currentLang];
+
+            // Update summary cards
+            document.getElementById('totalRequests').textContent = data.total_requests;
+
+            const avgLatency = data.average_latency_ms.toFixed(2);
+            document.getElementById('avgLatency').textContent = avgLatency;
+
+            const successRate = data.total_requests > 0
+                ? ((data.status_codes['200'] || 0) / data.total_requests * 100).toFixed(1)
+                : 100;
+            document.getElementById('successRate').textContent = successRate;
+            if (parseFloat(successRate) > 95) {
+                document.getElementById('successRate').className = 'stat-value good';
+            } else if (parseFloat(successRate) < 80) {
+                document.getElementById('successRate').className = 'stat-value warning';
+            } else {
+                document.getElementById('successRate').className = 'stat-value';
+            }
+
+            const errorCount = data.total_requests - (data.status_codes['200'] || 0);
+            document.getElementById('errorCount').textContent = errorCount;
+            if (errorCount > 0) {
+                document.getElementById('errorCount').className = 'stat-value danger';
+            } else {
+                document.getElementById('errorCount').className = 'stat-value good';
+            }
+
+            // Update token card
+            const totalTokens = (data.total_prompt_tokens || 0) + (data.total_completion_tokens || 0);
+            const inTokens = data.total_prompt_tokens || 0;
+            const outTokens = data.total_completion_tokens || 0;
+            document.getElementById('totalTokens').textContent = totalTokens.toLocaleString();
+            document.getElementById('tokenBreakdown').textContent =
+                `${t.inputTokens}: ${inTokens.toLocaleString()} / ${t.outputTokens}: ${outTokens.toLocaleString()}`;
+
+            // Update cost card
+            const cost = data.total_estimated_cost_usd || 0;
+            document.getElementById('totalCost').textContent = `$${cost.toFixed(4)}`;
+
+            // Update models list
+            const modelsContainer = document.getElementById('modelsList');
+            if (data.models_used && data.models_used.length > 0) {
+                modelsContainer.innerHTML = data.models_used.map(m =>
+                    `<span class="model-badge">🧠 ${m}</span>`
+                ).join('');
+            } else {
+                modelsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div>${t.noRequests}</div>
+                    </div>
+                `;
+            }
+
+            // Update charts
+            updateCharts(data);
+
+            // Update requests table
+            const requestsContainer = document.getElementById('requestsContainer');
+            if (data.recent_requests && data.recent_requests.length > 0) {
+                const tableHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>${t.time}</th>
+                                <th>${t.endpoint}</th>
+                                <th>${t.model}</th>
+                                <th>${t.status}</th>
+                                <th>${t.latency}</th>
+                                <th>${t.columnTokens}</th>
+                                <th>${t.columnCost}</th>
+                                <th>${t.columnPreview}</th>
+                                <th>${t.columnType}</th>
+                                <th>${t.error}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.recent_requests.map(req => {
+                                let statusClass = 'success';
+                                let statusText = `${req.status_code}`;
+                                if (req.status_code >= 400) {
+                                    statusClass = req.status_code >= 429 ? 'warning' : 'error';
+                                }
+                                const reqTokens = (req.prompt_tokens || 0) + (req.completion_tokens || 0);
+                                const reqCost = (req.estimated_cost_usd || 0).toFixed(4);
+                                const reqType = req.request_type || 'chat';
+                                const reqPreview = (req.prompt_preview || 'N/A').substring(0, 50);
+                                return `
+                                    <tr>
+                                        <td>${req.timestamp}</td>
+                                        <td>${req.endpoint}</td>
+                                        <td>${req.model || '-'}</td>
+                                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                                        <td>${req.latency_ms.toFixed(2)}</td>
+                                        <td>${reqTokens.toLocaleString()}</td>
+                                        <td>$${reqCost}</td>
+                                        <td title="${req.prompt_preview || ''}">${reqPreview}${req.prompt_preview && req.prompt_preview.length > 50 ? '...' : ''}</td>
+                                        <td><span class="type-badge">${t[reqType] || reqType}</span></td>
+                                        <td>${req.error_message || '-'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+                requestsContainer.innerHTML = tableHTML;
+            } else {
+                requestsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div>${t.noRequests}</div>
+                    </div>
+                `;
+            }
+
+            // Update model token distribution section
+            const modelTokenContainer = document.getElementById('modelTokenTable');
+            if (data.model_token_distribution && data.model_token_distribution.length > 0) {
+                const modelTableHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>${t.inputTokens}</th>
+                                <th>${t.outputTokens}</th>
+                                <th>${t.totalTokens}</th>
+                                <th>${t.columnCost}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.model_token_distribution.map(m => {
+                                const promptTokens = m.total_prompt_tokens || 0;
+                                const completionTokens = m.total_completion_tokens || 0;
+                                const total = promptTokens + completionTokens;
+                                return `
+                                    <tr>
+                                        <td><span class="model-badge">🧠 ${m.model}</span></td>
+                                        <td>${promptTokens.toLocaleString()}</td>
+                                        <td>${completionTokens.toLocaleString()}</td>
+                                        <td>${total.toLocaleString()}</td>
+                                        <td>$${(m.total_cost || 0).toFixed(4)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+                modelTokenContainer.innerHTML = modelTableHTML;
+            } else {
+                modelTokenContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div>${t.noData}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateCharts(data) {
+            const t = translations[currentLang];
+            const latencyCtx = document.getElementById('latencyChart').getContext('2d');
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+
+            // Latency Line Chart (last 20 requests)
+            const latencyData = data.recent_requests
+                ? data.recent_requests.slice(0, 20).reverse().map(r => r.latency_ms)
+                : [];
+            const labels = data.recent_requests
+                ? data.recent_requests.slice(0, 20).reverse().map(r =>
+                    new Date(r.timestamp).toLocaleTimeString(currentLang === 'tr' ? 'tr-TR' : 'en-US')
+                  )
+                : [];
+
+            if (latencyChart) latencyChart.destroy();
+            latencyChart = new Chart(latencyCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: t.latencyLabel,
+                        data: latencyData,
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Status Code Doughnut Chart
+            const statusCodes = data.status_codes || {};
+            const statusLabels = [];
+            const statusValues = [];
+            const statusColors = [];
+
+            for (const [code, count] of Object.entries(statusCodes)) {
+                const numCode = parseInt(code);
+                if (numCode === 200) {
+                    statusLabels.push(t.success + ` (${count})`);
+                    statusValues.push(count);
+                    statusColors.push('rgba(16, 185, 129, 0.7)');
+                } else if (numCode === 429) {
+                    statusLabels.push(t.rateLimit + ` (${count})`);
+                    statusValues.push(count);
+                    statusColors.push('rgba(245, 158, 11, 0.7)');
+                } else if (numCode >= 400 && numCode < 500) {
+                    statusLabels.push(t.clientError + ` (${count})`);
+                    statusValues.push(count);
+                    statusColors.push('rgba(245, 158, 11, 0.5)');
+                } else if (numCode >= 500) {
+                    statusLabels.push(t.serverError + ` (${count})`);
+                    statusValues.push(count);
+                    statusColors.push('rgba(239, 68, 68, 0.7)');
+                } else {
+                    statusLabels.push(`${t.other}: ${code} (${count})`);
+                    statusValues.push(count);
+                    statusColors.push('rgba(99, 102, 241, 0.7)');
+                }
+            }
+
+            if (statusValues.length === 0) {
+                statusLabels.push('Yok');
+                statusValues.push(1);
+                statusColors.push('rgba(148, 163, 184, 0.5)');
+            }
+
+            if (statusChart) statusChart.destroy();
+            statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusValues,
+                        backgroundColor: statusColors,
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#cbd5e1' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportData(format) {
+            const url = `/api/export?format=${format}`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `metrics_${format.toUpperCase()}`;
+            a.click();
+        }
+
+        function toggleLiveMode() {
+            isLiveMode = !isLiveMode;
+            const liveIndicator = document.getElementById('liveIndicator');
+            const btn = document.getElementById('refreshBtn');
+
+            if (isLiveMode) {
+                liveIndicator.style.display = 'flex';
+                btn.classList.add('active');
+                refreshInterval = setInterval(fetchStats, 3000);
+            } else {
+                liveIndicator.style.display = 'none';
+                btn.classList.remove('active');
+                if (refreshInterval) {
+                    clearInterval(refreshInterval);
+                    refreshInterval = null;
+                }
+            }
+        }
+
+        // Language toggle
+        document.getElementById('langToggle').addEventListener('click', () => {
+            currentLang = currentLang === 'tr' ? 'en' : 'tr';
+            setLanguage(currentLang);
+            fetchStats();
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            fetchStats();
+        });
+
+        document.getElementById('refreshBtn').addEventListener('dblclick', toggleLiveMode);
+
+        // Initialize language
+        setLanguage(currentLang);
+
+        // Initial fetch
+        fetchStats();
+    </script>
+</body>
+</html>

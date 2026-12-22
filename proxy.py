@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI Token Guard - Lightweight LLM API Proxy
+AI Token Monitor - Lightweight LLM API Proxy
 Intercepts and logs metrics for Anthropic/OpenAI compatible API requests
 """
 
@@ -217,7 +217,7 @@ async def lifespan(app: FastAPI):
         logger.info("HTTP client closed")
 
 
-app = FastAPI(title="AI Token Guard", lifespan=lifespan)
+app = FastAPI(title="AI Token Monitor", lifespan=lifespan)
 
 
 async def proxy_request(request: Request, endpoint: str) -> Response:
@@ -480,7 +480,7 @@ if __name__ == "__main__":
     import uvicorn
     import socket
 
-    logger.info(f"Starting AI Token Guard proxy on {DEFAULT_HOST}:{DEFAULT_PORT}")
+    logger.info(f"Starting AI Token Monitor proxy on {DEFAULT_HOST}:{DEFAULT_PORT}")
     logger.info(f"Target URL: {DEFAULT_TARGET_URL}")
 
     # Check if port is already in use

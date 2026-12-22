@@ -1,7 +1,7 @@
 @echo off
-title AI Token Guard - Startup
+title AI Token Monitor - Startup
 
-echo AI Token Guard - Başlatılıyor...
+echo AI Token Monitor - Başlatılıyor...
 echo.
 
 REM Check Python is available
@@ -46,7 +46,7 @@ echo Dashboard aciliyor: http://127.0.0.1:8090
 start "" "http://127.0.0.1:8090"
 
 echo.
-echo AI Token Guard baslatildi!
+echo AI Token Monitor baslatildi!
 echo.
 echo Cikis yapmak icin bu pencerede bir tusa basin.
 pause >nul
@@ -55,5 +55,5 @@ REM Stop the proxy server
 echo.
 echo Proxy durduruluyor...
 taskkill /f /im uvicorn.exe >nul 2>&1
-taskkill /f /im python.exe /fi "WINDOWTITLE eq AI Token Guard" >nul 2>&1
+taskkill /f /im python.exe /fi "WINDOWTITLE eq AI Token Monitor" >nul 2>&1
 echo Kapandiniz.

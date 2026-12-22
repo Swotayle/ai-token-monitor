@@ -1,10 +1,10 @@
-# AI Token Guard
+# AI Token Monitor
 
 [Read in English](README.md)
 
-AI Token Guard, Anthropic ve OpenAI uyumlu API isteklerini yakalayarak token kullanımını, gecikme sürelerini ve tahmini maliyetleri anlık olarak izleyen hafif bir yerel proxy sunucusudur. FastAPI ve SQLite ile geliştirilen proje; canlı grafikler ve tek tıkla JSON/CSV dışa aktarma özelliklerine sahip sade bir web arayüzü sunar.
+AI Token Monitor, Anthropic ve OpenAI uyumlu API isteklerini yakalayarak token kullanımını, gecikme sürelerini ve tahmini maliyetleri anlık olarak izleyen hafif bir yerel proxy sunucusudur. FastAPI ve SQLite ile geliştirilen proje; canlı grafikler ve tek tıkla JSON/CSV dışa aktarma özelliklerine sahip sade bir web arayüzü sunar.
 
-![AI Token Guard Dashboard](assets/dashboard.png)
+![AI Token Monitor Dashboard](assets/dashboard.png)
 
 ## Özellikler
 
@@ -32,7 +32,7 @@ Arayüzü görüntülemek için tarayıcınızda `http://127.0.0.1:8090/` adresi
 
 ## Claude Code Bağlantısı
 
-PowerShell üzerinden Claude Code isteklerini AI Token Guard'a yönlendirmek için:
+PowerShell üzerinden Claude Code isteklerini AI Token Monitor'a yönlendirmek için:
 
 ```powershell
 $env:ANTHROPIC_BASE_URL="http://127.0.0.1:8090"
@@ -54,7 +54,7 @@ claude
 
 ## Güvenlik
 
-AI Token Guard yalnızca **yerel (`127.0.0.1`) kullanım** için tasarlanmıştır. `/api/stats` ve `/api/export` uç noktalarında **kimlik doğrulama yoktur** ve `metrics.db` dosyası kısa istem önizlemelerini (`prompt_preview`) saklar. Kimlik doğrulama ve TLS eklemeden bu servisi internete açmayın. Ayrıntılar için [SECURITY.md](SECURITY.md) dosyasına bakın.
+AI Token Monitor yalnızca **yerel (`127.0.0.1`) kullanım** için tasarlanmıştır. `/api/stats` ve `/api/export` uç noktalarında **kimlik doğrulama yoktur** ve `metrics.db` dosyası kısa istem önizlemelerini (`prompt_preview`) saklar. Kimlik doğrulama ve TLS eklemeden bu servisi internete açmayın. Ayrıntılar için [SECURITY.md](SECURITY.md) dosyasına bakın.
 
 ## Lisans
 

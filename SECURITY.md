@@ -2,7 +2,7 @@
 
 ## Local-Only Design
 
-AI Token Guard is designed strictly for **local (`127.0.0.1`) use** on a developer's own machine.
+AI Token Monitor is designed strictly for **local (`127.0.0.1`) use** on a developer's own machine.
 
 - **Do not expose this service to the public internet** or untrusted networks without adding authentication, rate limiting, and TLS (HTTPS).
 - The `/api/stats` and `/api/export` endpoints do **not** include authentication. Anyone who can reach the proxy port can read request metrics and export all recorded logs.
@@ -19,4 +19,4 @@ Make sure these patterns remain listed in `.gitignore` before pushing any change
 
 ## Reporting a Security Issue
 
-If you discover a security vulnerability in AI Token Guard, please avoid posting sensitive details or live credentials in public issues. Instead, open a minimal report describing the affected file and reproduction steps without real keys or private data.
+If you discover a security vulnerability in AI Token Monitor, please avoid posting sensitive details or live credentials in public issues. Instead, open a minimal report describing the affected file and reproduction steps without real keys or private data.

@@ -1,10 +1,10 @@
-# AI Token Guard
+# AI Token Monitor
 
 [Read in Turkish](README.tr.md)
 
-AI Token Guard is a lightweight local proxy that intercepts Anthropic- and OpenAI-compatible API requests to monitor token usage, latency, and estimated costs in real time. Built with FastAPI and SQLite, it includes a clean web dashboard with live charts and one-click JSON/CSV export.
+AI Token Monitor is a lightweight local proxy that intercepts Anthropic- and OpenAI-compatible API requests to monitor token usage, latency, and estimated costs in real time. Built with FastAPI and SQLite, it includes a clean web dashboard with live charts and one-click JSON/CSV export.
 
-![AI Token Guard Dashboard](assets/dashboard.png)
+![AI Token Monitor Dashboard](assets/dashboard.png)
 
 ## Features
 
@@ -32,7 +32,7 @@ Open `http://127.0.0.1:8090/` in your browser to view the dashboard.
 
 ## Connect Claude Code
 
-Route Claude Code requests through AI Token Guard from PowerShell:
+Route Claude Code requests through AI Token Monitor from PowerShell:
 
 ```powershell
 $env:ANTHROPIC_BASE_URL="http://127.0.0.1:8090"
@@ -54,7 +54,7 @@ Copy `.env.example` to `.env` or pass environment variables directly when starti
 
 ## Security
 
-AI Token Guard is designed strictly for **local (`127.0.0.1`) use**. The `/api/stats` and `/api/export` endpoints do **not** include authentication, and `metrics.db` stores short prompt previews (`prompt_preview`). Do not expose this service to the public internet without adding authentication and TLS. See [SECURITY.md](SECURITY.md) for details.
+AI Token Monitor is designed strictly for **local (`127.0.0.1`) use**. The `/api/stats` and `/api/export` endpoints do **not** include authentication, and `metrics.db` stores short prompt previews (`prompt_preview`). Do not expose this service to the public internet without adding authentication and TLS. See [SECURITY.md](SECURITY.md) for details.
 
 ## License
 

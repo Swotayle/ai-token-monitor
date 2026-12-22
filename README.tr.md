@@ -4,7 +4,7 @@
 
 AI Token Monitor, Anthropic ve OpenAI uyumlu API isteklerini yakalayarak token kullanımını, gecikme sürelerini ve tahmini maliyetleri anlık olarak izleyen hafif bir yerel proxy sunucusudur. FastAPI ve SQLite ile geliştirilen proje; canlı grafikler ve tek tıkla JSON/CSV dışa aktarma özelliklerine sahip sade bir web arayüzü sunar.
 
-![AI Token Monitor Dashboard](assets/dashboard.png)
+![AI Token Monitor Dashboard](assets/dashboard.png?v=2)
 
 ## Özellikler
 

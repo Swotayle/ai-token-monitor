@@ -4,7 +4,7 @@
 
 AI Token Monitor is a lightweight local proxy that intercepts Anthropic- and OpenAI-compatible API requests to monitor token usage, latency, and estimated costs in real time. Built with FastAPI and SQLite, it includes a clean web dashboard with live charts and one-click JSON/CSV export.
 
-![AI Token Monitor Dashboard](assets/dashboard.png)
+![AI Token Monitor Dashboard](assets/dashboard.png?v=2)
 
 ## Features
 
